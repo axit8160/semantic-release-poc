@@ -1,0 +1,42 @@
+name: Semantic Versioning
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  semver:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Setup Node.js (if using semantic-release - optional)
+      uses: actions/setup-node@v3
+      with:
+        node-version: '16'
+
+    - name: Get Current Version
+      id: get_version
+      run: |
+        git fetch --tags
+        LATEST_TAG=$(git describe --tags --abbrev=0 || echo "0.0.0")
+        echo "LATEST_TAG=$LATEST_TAG" >> $GITHUB_ENV
+
+    - name: Determine Version Bump
+      id: semver
+      run: |
+        # Simple example script for bumping version based on commit messages
+        # Check commit messages since last tag and decide bump type (patch, minor, major)
+        # Here, you can use semantic-release or a custom script
+        echo "New version computed here and exported"
+
+    - name: Tag new version
+      run: |
+        git tag ${{ env.NEW_VERSION }}
+        git push origin ${{ env.NEW_VERSION }}
+
+    - name: Use new version in build
+      run: |
+        echo "Building using version $NEW_VERSION"
